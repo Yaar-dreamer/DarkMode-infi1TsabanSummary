@@ -1,0 +1,58 @@
+name: Sync from upstream and rebuild dark mode
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"   # every 30 minutes
+  workflow_dispatch:          # "Run workflow" button for an immediate sync
+  push:
+    paths:
+      - "dark/**"
+      - ".github/workflows/sync-dark.yml"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: sync-dark
+  cancel-in-progress: false
+
+env:
+  UPSTREAM: BoazTsaban/infi1
+  UPSTREAM_BRANCH: main
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch upstream index.html
+        run: |
+          git fetch --depth 1 "https://github.com/${UPSTREAM}.git" "${UPSTREAM_BRANCH}"
+          git show FETCH_HEAD:index.html > /tmp/upstream.html
+          echo "UPSTREAM_SHA=$(git rev-parse --short FETCH_HEAD)" >> "$GITHUB_ENV"
+
+      - name: Build dark index.html
+        run: python3 dark/build.py /tmp/upstream.html index.html
+
+      - name: Commit if changed
+        run: |
+          touch .nojekyll
+          git add index.html .nojekyll
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git config user.name  "github-actions[bot]"
+            git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Sync dark mode with ${UPSTREAM}@${UPSTREAM_SHA}"
+            git push
+          fi
+
+      # GitHub disables scheduled workflows after 60 days without commits.
+      # Re-enabling through the API each run keeps the schedule alive.
+      - name: Keep schedule alive
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/sync-dark.yml/enable" || true
