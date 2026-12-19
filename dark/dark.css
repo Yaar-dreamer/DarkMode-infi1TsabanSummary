@@ -1,0 +1,61 @@
+/* Dark mode overrides — injected after the upstream <style> block by dark/build.py */
+/* Screen only, so printing still gives the original black-on-white */
+@media screen {
+:root {
+  color-scheme: dark;
+  --bg: #05080f;
+  --bg-raised: #0c1322;
+  --bg-active: #15203a;
+  --text: #d5deea;
+  --muted: #8d9bb0;
+  --heading: #a9c6f0;
+  --border: #33435c;
+  --blue: #7fa9ff;
+  --purple: #d39cff;
+  --green: #74d69a;
+  --red: #ff8080;
+  --brown: #e0aa72;
+  --magenta: #ff8cec;
+  --orange: #ffb15c;
+}
+html, body { background: var(--bg) !important; color: var(--text) !important; }
+main, .controls, button, .skip:focus { background: var(--bg) !important; color: var(--text); }
+button { color: var(--heading); }
+#smaller, #larger { border-color: var(--border); }
+#smaller:hover:not(:disabled), #larger:hover:not(:disabled) { background: var(--bg-raised); border-color: var(--muted); }
+#smaller:active:not(:disabled), #larger:active:not(:disabled) { background: var(--bg-active); }
+input[type="range"] { accent-color: var(--blue); }
+:focus-visible { outline-color: var(--blue); }
+a { color: var(--blue); }
+a:visited { color: var(--purple); }
+
+h1, h2 { color: var(--text); }
+h3, .chapter-trigger, .section-trigger { color: var(--heading); }
+.eyebrow, .status, footer { color: var(--muted); }
+li::marker, .statement-item::marker { color: var(--muted); }
+.reason-toggle { color: var(--muted); }
+.reason-toggle:hover { color: var(--text); }
+.why { color: var(--muted); }
+.proof-trigger:hover, .hint-trigger:hover { text-decoration-color: var(--muted); }
+
+.blue { color: var(--blue); }
+.purple { color: var(--purple); }
+.proof-body { color: var(--green); }
+
+/* Inline style="color: …" spans and MathJax \color{…} output */
+[style*="color: green"], [style*="color:green"] { color: var(--green) !important; }
+[style*="color: red"], [style*="color:red"] { color: var(--red) !important; }
+[style*="color: black"], [style*="color:black"] { color: var(--text) !important; }
+[style*="color: blue"], [style*="color:blue"] { color: var(--blue) !important; }
+[style*="color: brown"], [style*="color:brown"] { color: var(--brown) !important; }
+[style*="color: magenta"], [style*="color:magenta"] { color: var(--magenta) !important; }
+[style*="color: orange"], [style*="color:orange"] { color: var(--orange) !important; }
+[style*="color: purple"], [style*="color:purple"] { color: var(--purple) !important; }
+
+/* Flowchart labels and the black-on-transparent figure */
+.math[data-flowchart] [class*="xy-label-"] { background: var(--bg) !important; }
+img.source-figure, main img { filter: invert(.86) sepia(.15) hue-rotate(180deg); }
+
+::selection { background: #2a4a80; color: #fff; }
+* { scrollbar-color: var(--border) var(--bg); }
+}
